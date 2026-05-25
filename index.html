@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>JoyJars - Tactile Jar & Marble Tracker</title>
+  
+  <!-- Apple Web App Meta Tags (iPhone Standalone Mode) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JoyJars">
+  
+  <!-- SEO & Description -->
+  <meta name="description" content="A gorgeous, tactile jar and marble tracker for daily goals, habits, and self-care. Built for iPhone standalone mode.">
+  <meta name="theme-color" content="#0f172a">
+  
+  <!-- App Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <!-- Apple Touch Icon (Inline SVG to avoid load delays) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='128' fill='%236366f1'/><path d='M368 128H144a16 16 0 00-16 16v32a16 16 0 0016 16h224a16 16 0 0016-16v-32a16 16 0 00-16-16zm-16 80H160v224a48 48 0 0048 48h96a48 48 0 0048-48V208z' fill='white' opacity='0.9'/><circle cx='210' cy='300' r='32' fill='%23fb7185'/><circle cx='302' cy='280' r='32' fill='%2338bdf8'/><circle cx='256' cy='380' r='32' fill='%2334d399'/></svg>">
+
+  <!-- Google Fonts for Friendly Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Blur Orbs for Premium Ambient Lighting -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
+  <!-- App Wrapper -->
+  <div class="app-container">
+    
+    <!-- Top Header Bar -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6H6a2 2 0 0 0-2 2v10a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a2 2 0 0 0-2-2z"/>
+            <path d="M9 2h6v4H9z"/>
+          </svg>
+        </div>
+        <h1>JoyJars</h1>
+      </div>
+      
+      <div class="header-actions">
+        <!-- Sound Toggle -->
+        <button id="toggle-sound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg class="sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/>
+          </svg>
+          <svg class="sound-off-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+        
+        <!-- iPhone PWA Setup Guide Trigger -->
+        <button id="show-guide" class="icon-btn" aria-label="iPhone Setup Guide" title="Add to Home Screen Guide">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"/>
+            <line x1="12" y1="18" x2="12.01" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- App Main Content Workspace -->
+    <main class="app-main">
+      <div id="jars-grid" class="jars-grid">
+        <!-- Dynamic Jars go here -->
+      </div>
+    </main>
+
+    <!-- Subtle Footer Info -->
+    <footer class="app-footer">
+      <p>✨ 100% Offline • Saved on your device • Tap <span class="guide-trigger-inline">Setup Guide</span> to install</p>
+    </footer>
+
+  </div>
+
+  <!-- MODALS -->
+
+  <!-- Modal Backdrop -->
+  <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+  <!-- Create & Edit Jar Modal -->
+  <div id="jar-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title">Create New Jar</h2>
+      <button id="close-modal" class="close-btn" aria-label="Close Modal">&times;</button>
+    </div>
+    
+    <form id="jar-form" class="modal-form" onsubmit="return false;">
+      <input type="hidden" id="edit-jar-id">
+      
+      <!-- Jar Name -->
+      <div class="form-group">
+        <label for="jar-name">Jar Name</label>
+        <input type="text" id="jar-name" placeholder="e.g. Daily Gratitude, Habits, Water..." required maxlength="25">
+      </div>
+      
+      <!-- Max Capacity -->
+      <div class="form-group">
+        <div class="capacity-label-row">
+          <label for="jar-capacity">Capacity Limit</label>
+          <span id="capacity-value">50 items</span>
+        </div>
+        <input type="range" id="jar-capacity" min="5" max="50" value="50" step="5">
+      </div>
+
+      <!-- Item Customization -->
+      <div class="form-group">
+        <label>Drop Item Type</label>
+        <div class="item-selector-grid">
+          <label class="item-option">
+            <input type="radio" name="item-type" value="marble" checked>
+            <span class="item-preview">⚪ Marbles</span>
+          </label>
+          <label class="item-option">
+            <input type="radio" name="item-type" value="heart">
+            <span class="item-preview">❤️ Hearts</span>
+          </label>
+          <label class="item-option">
+            <input type="radio" name="item-type" value="star">
+            <span class="item-preview">⭐ Stars</span>
+          </label>
+          <label class="item-option">
+            <input type="radio" name="item-type" value="flower">
+            <span class="item-preview">🌸 Flowers</span>
+          </label>
+          <label class="item-option">
+            <input type="radio" name="item-type" value="coin">
+            <span class="item-preview">🪙 Coins</span>
+          </label>
+          <label class="item-option">
+            <input type="radio" name="item-type" value="cookie">
+            <span class="item-preview">🍪 Cookies</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Theme Color Selector -->
+      <div class="form-group">
+        <label>Jar Theme Palette</label>
+        <div class="theme-selector-grid">
+          <label class="theme-option theme-rose">
+            <input type="radio" name="jar-theme" value="rose" checked>
+            <span class="theme-swatch"></span>
+          </label>
+          <label class="theme-option theme-amber">
+            <input type="radio" name="jar-theme" value="amber">
+            <span class="theme-swatch"></span>
+          </label>
+          <label class="theme-option theme-emerald">
+            <input type="radio" name="jar-theme" value="emerald">
+            <span class="theme-swatch"></span>
+          </label>
+          <label class="theme-option theme-sky">
+            <input type="radio" name="jar-theme" value="sky">
+            <span class="theme-swatch"></span>
+          </label>
+          <label class="theme-option theme-violet">
+            <input type="radio" name="jar-theme" value="violet">
+            <span class="theme-swatch"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="modal-footer">
+        <button type="button" id="delete-jar-btn" class="btn btn-danger hidden">Delete Jar</button>
+        <div class="modal-footer-right">
+          <button type="button" id="cancel-jar-btn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="save-jar-btn" class="btn btn-primary">Create Jar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- iOS PWA Bookmark Guide Modal -->
+  <div id="guide-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-header">
+      <h2 id="guide-title">Add to iPhone Screen</h2>
+      <button id="close-guide" class="close-btn" aria-label="Close Guide">&times;</button>
+    </div>
+    <div class="guide-content">
+      <p class="guide-intro">Get the full iOS app experience without browser address bars by saving JoyJars to your Home Screen!</p>
+      
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <div class="step-desc">
+          <p>Tap the <strong>Share</strong> button at the bottom of Safari.</p>
+          <div class="safari-share-icon-wrapper">
+            <!-- Simulated Safari Share Icon -->
+            <svg class="safari-share-icon" viewBox="0 0 24 24" fill="none" stroke="#007aff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="9" width="14" height="12" rx="2" ry="2"/>
+              <path d="M12 2v11M9 5l3-3 3 3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <div class="step-desc">
+          <p>Scroll down the menu list and tap <strong>Add to Home Screen</strong>.</p>
+          <div class="simulated-list-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="plus-box-icon">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span>Add to Home Screen</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <div class="step-desc">
+          <p>Tap <strong>Add</strong> in the top-right corner. A custom app icon will appear directly on your home screen!</p>
+        </div>
+      </div>
+      
+      <button id="guide-done-btn" class="btn btn-primary btn-block">Got It!</button>
+    </div>
+  </div>
+
+  <!-- Core Javascript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
